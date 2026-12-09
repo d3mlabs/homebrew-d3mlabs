@@ -14,8 +14,8 @@ class DevCore < Formula
   # as laid out by dev's bin/install-core (bin, lib, share, VERSION,
   # LICENSE, README.md) and packaged by `dev release`. `dev deploy brew`
   # rewrites this url/sha256 pair on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.28/dev-core-0.9.28.zip"
-  sha256 "4a2ac9898377ce3ba617449f3bc8459c33eb5c629dfa733c9be7f244f279120c"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.29/dev-core-0.9.29.zip"
+  sha256 "eaebee13851500bcfa6c0cbd7c741457f72ac5d1df30596d5c80a5a0529cf769"
 
   # All of these are the tool's own runtime dependencies, not org choices:
   # git/gh back clone, plan sync, and dependency fetchers; ruby runs the CLI
