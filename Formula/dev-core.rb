@@ -90,6 +90,12 @@ class DevCore < Formula
     # against when it provisions dev-core into a build container at its own
     # version (dev#218). Every release tarball carries it.
     (libexec/"dev").install "VERSION"
+    # dev's own manifest and lock: the installed dev reads its deps.lock for
+    # the tooling its integrations shell to (the xcodes CLI, wwise-cli), so
+    # every project under this dev receives those pins as dev locked them
+    # (dev#911). Conditional so the formula still installs tarballs
+    # predating them.
+    (libexec/"dev").install "dependencies.rb", "deps.lock" if File.exist?("deps.lock")
     bin.install_symlink libexec/"dev/bin/dev"
   end
 
