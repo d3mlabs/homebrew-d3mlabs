@@ -10,10 +10,10 @@
 class DevCore < Formula
   desc "Find repo with dev.yml and run declared commands"
   homepage "https://github.com/d3mlabs/dev"
-  # The `dev-core` archive of dev's own GitHub release (dev#429): the tool
-  # as laid out by dev's bin/install-core (bin, lib, share, VERSION,
-  # LICENSE, README.md) and packaged by `dev release`. `dev deploy brew`
-  # rewrites this url/sha256 pair on each release.
+  # The `dev-core` archive of dev's own GitHub release (dev#429): the
+  # dev-core target's `files:` selection of dev's checkout, packaged by
+  # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
+  # install region below on each release.
   url "https://github.com/d3mlabs/dev/releases/download/v0.9.31/dev-core-0.9.31.zip"
   sha256 "ba0a1859599ffa0d386b6ed28ba4f694b0f23c526b10ef3116d920faf5e3f6d7"
 
@@ -77,26 +77,15 @@ class DevCore < Formula
              "--no-document", "--ignore-dependencies", "--install-dir", libexec
     end
 
-    (libexec/"dev").install "bin", "lib"
-    # Through 0.8.3 the tool had a second Ruby root, src/ (the CLI shell);
-    # dev#537 folded it into lib/dev/cli. Conditional so the formula still
-    # installs those tarballs.
-    (libexec/"dev").install "src" if File.directory?("src")
-    # share/ carries the ai-flow Cursor skill (symlinked into ~/.cursor/skills
-    # by `dev plan`); conditional so the formula still installs tarballs
-    # predating it.
-    (libexec/"dev").install "share" if File.directory?("share")
-    # VERSION is what `dev version` reads, and what a host dev compares
-    # against when it provisions dev-core into a build container at its own
-    # version (dev#218). Every release tarball carries it.
-    (libexec/"dev").install "VERSION"
-    # dev's own manifest and lock: the installed dev reads its deps.lock for
-    # the tooling its integrations shell to (the xcodes CLI, wwise-cli), so
-    # every project under this dev receives those pins as dev locked them
-    # (dev#911). Conditional so the formula still installs tarballs
-    # predating them.
-    (libexec/"dev").install "dependencies.rb", "deps.lock" if File.exist?("deps.lock")
-    bin.install_symlink libexec/"dev/bin/dev"
+    # The archive's install is dev's to say: `dev deploy brew` renders what
+    # lies between the two markers from the release archive on every deploy
+    # that moves this formula (dev#914) — the tree whole, then a symlink per
+    # executable in the archive's bin/. Edit outside the markers only.
+    # dev:install
+    # rendered by `dev deploy brew` from the dev-core archive — hand edits are overwritten
+    (libexec/"dev-core").install Dir["*"]
+    bin.install_symlink libexec/"dev-core/bin/dev"
+    # dev:end
   end
 
   def caveats
