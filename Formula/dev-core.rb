@@ -42,12 +42,17 @@ class DevCore < Formula
   end
   # dev:end
 
-  # Runtime gems (dev.gemspec). Vendored as resources so they're fetched
-  # before Homebrew's network-less build sandbox and installed offline — a
-  # plain `gem install` would reach rubygems.org mid-build and fail. Both are
-  # dependency-free, so no transitive resources are needed. Hand-written
-  # until dev's lock holds its gems (dev#71), when a `# dev:resources`
-  # region takes over as `# dev:deps` did for the runtime.
+  # The gems the tool runs on, vendored as resources so brew fetches them
+  # before its network-less build sandbox and the install region installs
+  # them offline — a plain `gem install` would reach rubygems.org mid-build
+  # and fail. Both are dependency-free, so no transitive resources are
+  # needed. The blocks are dev's to say: on every deploy that moves this
+  # formula, `dev deploy brew` rewrites what lies between the two markers
+  # from the release's record of dev-core's runtime group — the gem rows of
+  # dev's dependencies.rb, each at the version and sha256 its Gemfile.lock
+  # holds (dev#942). The lines inside are the last hand-written ones; the
+  # first deploy after dev#942 replaces them. Edit outside the markers only.
+  # dev:resources
   resource "cli-ui" do
     url "https://rubygems.org/downloads/cli-ui-2.7.0.gem"
     sha256 "e36147f2e8088796b996f0560f577bd1599f2b6aa3c374fe09fff59af5589c35"
@@ -57,6 +62,7 @@ class DevCore < Formula
     url "https://rubygems.org/downloads/sorbet-runtime-0.6.13295.gem"
     sha256 "c61a89c1a2c6ed79b4d38c64b9ce2c03de4d362e6803be2a871562000964114e"
   end
+  # dev:end
 
   def install
     # Vendor runtime gems into libexec, independent of the build machine's
