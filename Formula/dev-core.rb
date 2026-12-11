@@ -14,8 +14,8 @@ class DevCore < Formula
   # dev-core target's `files:` selection of dev's checkout, packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
   # install region below on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.36/dev-core-0.9.36.zip"
-  sha256 "b84cd0e7c0ca56a8f21fc4fc99e6c79d5183431097cfd7c0dbb1a14d666b14ee"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.37/dev-core-0.9.37.zip"
+  sha256 "6367a2720555c46e8e566ba16ed8db7f786bc8a7b5dce2319abf467dce8ac811"
 
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
@@ -137,6 +137,9 @@ class DevCore < Formula
         ]
       }
     JSON
+    ENV["GEM_HOME"] = libexec
+    ENV["GEM_PATH"] = libexec
+    resources.each { |r| system Formula["d3mlabs/d3mlabs/ruby@4.0.6"].opt_bin/"gem", "install", r.cached_download, "--no-document", "--ignore-dependencies", "--install-dir", libexec }
     bin.install_symlink libexec/"dev-core/bin/dev"
     # dev:end
   end
