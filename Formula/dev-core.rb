@@ -14,8 +14,8 @@ class DevCore < Formula
   # dev-core target's `files:` selection of dev's checkout, packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
   # install region below on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.34/dev-core-0.9.34.zip"
-  sha256 "13aa617978631b269b1988a438b1918faa9347b0c501842bf33fb1ff209b8ed6"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.35/dev-core-0.9.35.zip"
+  sha256 "6cfde2eeece3df12aa6c6f1425c925e75204297c2390511e70bb6a507adb9722"
 
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
@@ -24,32 +24,21 @@ class DevCore < Formula
   # hand-written ones; the first deploy after the markers replaces them.
   # Edit outside the markers only.
   # dev:deps
-  # All of these are the tool's own runtime dependencies, not org choices:
-  # git/gh back clone, plan sync, and dependency fetchers; ruby runs the CLI
-  # itself (the bin/dev trampoline); shadowenv applies each project's
-  # environment (every project command runs through `shadowenv exec`). A
-  # project's own Ruby is a `ruby@X.Y.Z` pin from this tap that dev installs
-  # as a dependency (dev ADR-0012), so no rbenv/ruby-build here.
+  # rendered by `dev deploy brew` from the dev-core release entry — hand edits are overwritten
   depends_on "gh"
   depends_on "git"
   depends_on "ruby"
   depends_on "shadowenv"
 
-  # dev spawns `zip` and `unzip` at run time (lifecycle/archive.rb and
-  # unpacker.rb, deps/egs_integration.rb, deps/multi_target_plugin_merger.rb).
-  # macOS ships both in the base system; Ubuntu's minimal install does not.
-  uses_from_macos "unzip"
-  uses_from_macos "zip"
-
-  # The macOS container engine dev owns: colima is the VM, and the docker CLI
-  # + its buildx plugin replace the ones Docker Desktop bundled (`dev up`
-  # registers the plugin and starts the VM). On Linux / WSL2 the engine is
-  # the distro's dockerd + docker-ce-cli + docker-buildx-plugin, so these
-  # stay out of the way there.
   on_macos do
     depends_on "colima"
     depends_on "docker"
     depends_on "docker-buildx"
+  end
+
+  on_linux do
+    depends_on "unzip"
+    depends_on "zip"
   end
   # dev:end
 
@@ -94,6 +83,59 @@ class DevCore < Formula
     # dev:install
     # rendered by `dev deploy brew` from the dev-core archive — hand edits are overwritten
     (libexec/"dev-core").install Dir["*"]
+    (libexec/"dev-core/carried-exports.json").write <<~'JSON'
+      {
+        "xcode": [
+          {
+            "integration": "brew",
+            "name": "xcodes",
+            "version": "2.2.1",
+            "targets": [],
+            "source": "homebrew/core@c1383eb2716acff40601f33aca54219f5c62cde7",
+            "metadata": {
+              "tap_commit": "c1383eb2716acff40601f33aca54219f5c62cde7",
+              "format": "source",
+              "platforms": {
+                "arm64_golden_gate": {
+                  "hash": "SHA256=d777effdc52421eb8a02fe7aafbb2d29d1c91fa48b5b3da3bc2235bf70a42ab1",
+                  "link": "https://ghcr.io/v2/homebrew/core/xcodes/blobs/sha256:d777effdc52421eb8a02fe7aafbb2d29d1c91fa48b5b3da3bc2235bf70a42ab1"
+                },
+                "arm64_sequoia": {
+                  "hash": "SHA256=03c72ff6484f60faf9b0108fd6de11fd40067d49c5a3a2ce1ba46bcd9c283612",
+                  "link": "https://ghcr.io/v2/homebrew/core/xcodes/blobs/sha256:03c72ff6484f60faf9b0108fd6de11fd40067d49c5a3a2ce1ba46bcd9c283612"
+                },
+                "arm64_tahoe": {
+                  "hash": "SHA256=782c02a9dc9ededdaf4e6a0ed4c26a9fd47fd10be6e4f049add8e3d502248444",
+                  "link": "https://ghcr.io/v2/homebrew/core/xcodes/blobs/sha256:782c02a9dc9ededdaf4e6a0ed4c26a9fd47fd10be6e4f049add8e3d502248444"
+                }
+              },
+              "environments": {
+                "host": [
+                  "darwin"
+                ]
+              }
+            }
+          }
+        ],
+        "wwise": [
+          {
+            "integration": "brew",
+            "name": "wwise-cli",
+            "coordinate": {
+              "tap": "d3mlabs/d3mlabs"
+            },
+            "version": "0.2.4-d3m.1",
+            "targets": [],
+            "source": "d3mlabs/d3mlabs@e1548cb41aeeb2be26feacaafb258a20de0c4880",
+            "metadata": {
+              "tap": "d3mlabs/d3mlabs",
+              "tap_commit": "e1548cb41aeeb2be26feacaafb258a20de0c4880",
+              "format": "source"
+            }
+          }
+        ]
+      }
+    JSON
     bin.install_symlink libexec/"dev-core/bin/dev"
     # dev:end
   end
