@@ -17,6 +17,13 @@ class DevCore < Formula
   url "https://github.com/d3mlabs/dev/releases/download/v0.9.32/dev-core-0.9.32.zip"
   sha256 "baa4fdf4ae792f506dc6aa058062ce6a642cfc44fb998c2bd3c5cacc8b897f36"
 
+  # What the tool runs on is dev's to say: on every deploy that moves this
+  # formula, `dev deploy brew` rewrites what lies between the two markers
+  # from the release's record of dev-core's runtime group (dev#917) —
+  # dev's dependencies.rb, `group :runtime`. The lines inside are the last
+  # hand-written ones; the first deploy after the markers replaces them.
+  # Edit outside the markers only.
+  # dev:deps
   # All of these are the tool's own runtime dependencies, not org choices:
   # git/gh back clone, plan sync, and dependency fetchers; ruby runs the CLI
   # itself (the bin/dev trampoline); shadowenv applies each project's
@@ -44,11 +51,14 @@ class DevCore < Formula
     depends_on "docker"
     depends_on "docker-buildx"
   end
+  # dev:end
 
   # Runtime gems (dev.gemspec). Vendored as resources so they're fetched
   # before Homebrew's network-less build sandbox and installed offline — a
   # plain `gem install` would reach rubygems.org mid-build and fail. Both are
-  # dependency-free, so no transitive resources are needed.
+  # dependency-free, so no transitive resources are needed. Hand-written
+  # until dev's lock holds its gems (dev#71), when a `# dev:resources`
+  # region takes over as `# dev:deps` did for the runtime.
   resource "cli-ui" do
     url "https://rubygems.org/downloads/cli-ui-2.7.0.gem"
     sha256 "e36147f2e8088796b996f0560f577bd1599f2b6aa3c374fe09fff59af5589c35"
