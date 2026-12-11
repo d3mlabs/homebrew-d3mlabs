@@ -14,8 +14,8 @@ class DevCore < Formula
   # dev-core target's `files:` selection of dev's checkout, packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
   # install region below on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.35/dev-core-0.9.35.zip"
-  sha256 "6cfde2eeece3df12aa6c6f1425c925e75204297c2390511e70bb6a507adb9722"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.36/dev-core-0.9.36.zip"
+  sha256 "b84cd0e7c0ca56a8f21fc4fc99e6c79d5183431097cfd7c0dbb1a14d666b14ee"
 
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
@@ -25,9 +25,9 @@ class DevCore < Formula
   # Edit outside the markers only.
   # dev:deps
   # rendered by `dev deploy brew` from the dev-core release entry — hand edits are overwritten
+  depends_on "d3mlabs/d3mlabs/ruby@4.0.6"
   depends_on "gh"
   depends_on "git"
-  depends_on "ruby"
   depends_on "shadowenv"
 
   on_macos do
@@ -83,6 +83,7 @@ class DevCore < Formula
     # dev:install
     # rendered by `dev deploy brew` from the dev-core archive — hand edits are overwritten
     (libexec/"dev-core").install Dir["*"]
+    (libexec/"dev-core/ruby").make_symlink Formula["d3mlabs/d3mlabs/ruby@4.0.6"].opt_bin/"ruby"
     (libexec/"dev-core/carried-exports.json").write <<~'JSON'
       {
         "xcode": [
