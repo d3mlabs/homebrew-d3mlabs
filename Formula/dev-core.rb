@@ -155,5 +155,16 @@ class DevCore < Formula
     # the bare invocation lists the commands available there (exit 0).
     assert_match version.to_s, shell_output("#{bin}/dev version")
     assert_match "outside a project", shell_output("#{bin}/dev 2>&1")
+
+    # The installed dev runs on the Ruby this formula depends on — the tap's
+    # pinned `ruby@X.Y.Z`, reached through the `libexec/dev-core/ruby`
+    # pointer the install region writes and bin/dev execs — never a Ruby
+    # that happens to be on PATH (dev#938, dev#939). The expected line is
+    # read off the dependency, so a moved pin moves the probe with it.
+    pinned = deps.map(&:to_formula).find { |f| f.name.start_with?("ruby@") }
+    refute_nil pinned, "dev-core depends on no ruby@X.Y.Z"
+    label, found, path = shell_output("#{bin}/dev version --ruby").strip.split(" ", 3)
+    assert_equal ["ruby", pinned.version.to_s], [label, found]
+    assert_equal (pinned.opt_bin/"ruby").realpath, Pathname(path).realpath
   end
 end
