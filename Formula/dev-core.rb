@@ -14,8 +14,8 @@ class DevCore < Formula
   # dev-core target's `files:` selection of dev's checkout, packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
   # install region below on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.37/dev-core-0.9.37.zip"
-  sha256 "6367a2720555c46e8e566ba16ed8db7f786bc8a7b5dce2319abf467dce8ac811"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.38/dev-core-0.9.38.zip"
+  sha256 "8a18afeb9321b2962fed96b9ef8d36bd35784a841fc0c85148368b4f8e6ff3b6"
 
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
@@ -53,14 +53,15 @@ class DevCore < Formula
   # holds (dev#942). The lines inside are the last hand-written ones; the
   # first deploy after dev#942 replaces them. Edit outside the markers only.
   # dev:resources
+  # rendered by `dev deploy brew` from the dev-core release entry — hand edits are overwritten
   resource "cli-ui" do
     url "https://rubygems.org/downloads/cli-ui-2.7.0.gem"
     sha256 "e36147f2e8088796b996f0560f577bd1599f2b6aa3c374fe09fff59af5589c35"
   end
 
   resource "sorbet-runtime" do
-    url "https://rubygems.org/downloads/sorbet-runtime-0.6.13295.gem"
-    sha256 "c61a89c1a2c6ed79b4d38c64b9ce2c03de4d362e6803be2a871562000964114e"
+    url "https://rubygems.org/downloads/sorbet-runtime-0.6.13749.gem"
+    sha256 "0a40b6ea1532e1407a5b1c8ac831819f1aee3450db5e7b2e796fe2745a1ce8ee"
   end
   # dev:end
 
@@ -89,7 +90,7 @@ class DevCore < Formula
     # dev:install
     # rendered by `dev deploy brew` from the dev-core archive — hand edits are overwritten
     (libexec/"dev-core").install Dir["*"]
-    (libexec/"dev-core/ruby").make_symlink Formula["d3mlabs/d3mlabs/ruby@4.0.6"].opt_bin/"ruby"
+    (libexec/"dev-core/ruby").make_symlink formula_opt_bin("d3mlabs/d3mlabs/ruby@4.0.6")/"ruby"
     (libexec/"dev-core/carried-exports.json").write <<~'JSON'
       {
         "xcode": [
@@ -145,7 +146,7 @@ class DevCore < Formula
     JSON
     ENV["GEM_HOME"] = libexec
     ENV["GEM_PATH"] = libexec
-    resources.each { |r| system Formula["d3mlabs/d3mlabs/ruby@4.0.6"].opt_bin/"gem", "install", r.cached_download, "--no-document", "--ignore-dependencies", "--install-dir", libexec }
+    resources.each { |r| system formula_opt_bin("d3mlabs/d3mlabs/ruby@4.0.6")/"gem", "install", r.cached_download, "--no-document", "--ignore-dependencies", "--install-dir", libexec }
     bin.install_symlink libexec/"dev-core/bin/dev"
     # dev:end
   end
