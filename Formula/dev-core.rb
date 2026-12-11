@@ -20,9 +20,7 @@ class DevCore < Formula
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
   # from the release's record of dev-core's runtime group (dev#917) —
-  # dev's dependencies.rb, `group :runtime`. The lines inside are the last
-  # hand-written ones; the first deploy after the markers replaces them.
-  # Edit outside the markers only.
+  # dev's dependencies.rb, `group :runtime`. Edit outside the markers only.
   # dev:deps
   # rendered by `dev deploy brew` from the dev-core release entry — hand edits are overwritten
   depends_on "d3mlabs/d3mlabs/ruby@4.0.6"
@@ -50,8 +48,7 @@ class DevCore < Formula
   # formula, `dev deploy brew` rewrites what lies between the two markers
   # from the release's record of dev-core's runtime group — the gem rows of
   # dev's dependencies.rb, each at the version and sha256 its Gemfile.lock
-  # holds (dev#942). The lines inside are the last hand-written ones; the
-  # first deploy after dev#942 replaces them. Edit outside the markers only.
+  # holds (dev#942). Edit outside the markers only.
   # dev:resources
   # rendered by `dev deploy brew` from the dev-core release entry — hand edits are overwritten
   resource "cli-ui" do
@@ -66,27 +63,15 @@ class DevCore < Formula
   # dev:end
 
   def install
-    # Vendor runtime gems into libexec, independent of the build machine's
-    # gems. GEM_HOME/GEM_PATH are install-time only: at run time bin/dev
-    # finds `libexec/specifications` beside itself and selects these gems
-    # in-process (Gem.use_paths), so the installed command exports nothing —
-    # a wrapper's GEM_HOME leaked into every child dev spawned (dev#180,
-    # dev#274, dev#333).
-    ENV["GEM_HOME"] = libexec
-    ENV["GEM_PATH"] = libexec
-
-    # Homebrew fetches resources during the unsandboxed fetch phase, so
-    # reference the already-downloaded file here. Calling r.fetch inside
-    # install would re-download under the sandbox and fail.
-    resources.each do |r|
-      system "gem", "install", r.cached_download,
-             "--no-document", "--ignore-dependencies", "--install-dir", libexec
-    end
-
     # The archive's install is dev's to say: `dev deploy brew` renders what
     # lies between the two markers from the release archive on every deploy
-    # that moves this formula (dev#914) — the tree whole, then a symlink per
-    # executable in the archive's bin/. Edit outside the markers only.
+    # that moves this formula (dev#914) — the tree whole, the pointer to the
+    # pinned Ruby's keg, the carried exports, the resources vendored into
+    # libexec with that keg's `gem` (GEM_HOME/GEM_PATH are install-time
+    # only: at run time bin/dev finds `libexec/specifications` beside itself
+    # and selects the gems in-process, so the installed command exports
+    # nothing — dev#180, dev#274, dev#333), then a symlink per executable in
+    # the archive's bin/. Edit outside the markers only.
     # dev:install
     # rendered by `dev deploy brew` from the dev-core archive — hand edits are overwritten
     (libexec/"dev-core").install Dir["*"]
