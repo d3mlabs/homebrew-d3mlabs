@@ -33,9 +33,13 @@ class Dev < Formula
     # layered settings (ENV > user file > this) — its deployment_formula
     # names this formula, which is how `dev up` knows what to
     # self-upgrade; the Brewfile is the org's host tooling beyond
-    # dev-core's own dependencies, converged by `dev up` via brew bundle.
-    # etc files are brew-protected: a locally-modified copy survives
-    # upgrades untouched (the fresh one lands beside it as .default).
+    # dev-core's own dependencies, converged by `dev up` via brew bundle
+    # (empty today: what a role needs on a host beyond dev comes through
+    # the project's own dependencies). etc files are brew-protected: a
+    # locally-modified copy is kept and the fresh one lands beside it as
+    # .default — and `dev up` adopts the fresh one in its place, saying
+    # so when they differed, since the deployment's copy is the one that
+    # holds (dev#1000).
     pkgetc.install "deploy/d3mlabs/config.yml", "deploy/d3mlabs/Brewfile"
   end
 
@@ -43,9 +47,9 @@ class Dev < Formula
   # inside brew (deadlock-prone). The caveat prints on install and upgrade.
   def caveats
     <<~EOS
-      Run `dev up` to converge the d3mlabs host tooling (Brewfile: the
-      Cursor agent CLI). It works from any directory; inside a project it
-      also provisions that project.
+      Run `dev up` to converge the d3mlabs deployment on this host (its
+      config and Brewfile, and dev itself). It works from any directory;
+      inside a project it also provisions that project.
     EOS
   end
 
