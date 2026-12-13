@@ -14,8 +14,8 @@ class DevCore < Formula
   # dev-core target's `files:` selection of dev's checkout, packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair and the
   # install region below on each release.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.42/dev-core-0.9.42.zip"
-  sha256 "9ea6f7d0b43c9a1f2ac069506facd3f181d1e544174e85914be8ebb259d4c347"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.43/dev-core-0.9.43.zip"
+  sha256 "b177590f64783cde7defcb63119a40f2778f7219103a46d67af34953099bc3ca"
 
   # What the tool runs on is dev's to say: on every deploy that moves this
   # formula, `dev deploy brew` rewrites what lies between the two markers
