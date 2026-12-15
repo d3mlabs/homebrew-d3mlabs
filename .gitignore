@@ -12,3 +12,12 @@
 
 # Activation lisps dev writes for the project environment.
 .shadowenv.d/
+
+# dev-managed paths — rematerialized by `dev up` / `dev deps install` / `dev plan`, never committed
+.shadowenv.d-container/
+.venv
+.venv-container
+build/_deps/
+lua_modules/
+.cursor/rules/org-invariants.mdc
+.cursor/plans/
