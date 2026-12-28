@@ -17,8 +17,8 @@ class Dev < Formula
   # payload, built by dev's bin/install-deployment and packaged by
   # `dev release`. `dev deploy brew` rewrites this url/sha256 pair on each
   # release; the deployment versions in lockstep with dev-core.
-  url "https://github.com/d3mlabs/dev/releases/download/v0.9.50/dev-0.9.50.zip"
-  sha256 "45a2182b9c6c9f3c9cc52bc3b13668b24ed595e84c5305702bc45441777b8104"
+  url "https://github.com/d3mlabs/dev/releases/download/v0.9.51/dev-0.9.51.zip"
+  sha256 "56a289e1ab57f83d54c140c0f8a3f61936e5ab83918d1bed3b00d2216f4fc28f"
 
   depends_on "d3mlabs/d3mlabs/dev-core"
 
